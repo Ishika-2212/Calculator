@@ -1,47 +1,1207 @@
 <!DOCTYPE html>
-<html>
-    <body>
-        <h2>Simple Calculator</h2>
-        <form name="calculator">
-            <input type="text" name="display" id="display" readonly><br><br>
-            <input type="button" value="7" onclick="addToDisplay('7')">
-            <input type="button" value="8" onclick="addToDisplay('8')">
-            <input type="button" value="9" onclick="addToDisplay('9')">
-            <input type="button" value="/" onclick="addToDisplay('/')">
-            <br><br>
-            <input type="button" value="4" onclick="addToDisplay('4')">
-            <input type="button" value="5" onclick="addToDisplay('5')">
-            <input type="button" value="6" onclick="addToDisplay('6')">
-            <input type="button" value="*" onclick="addToDisplay('*')">
-            <br><br>
-            <input type="button" value="1" onclick="addToDisplay('1')">
-            <input type="button" value="2" onclick="addToDisplay('2')">
-            <input type="button" value="3" onclick="addToDisplay('3')">
-            <input type="button" value="-" onclick="addToDisplay('-')">
-            <br><br>
-            <input type="button" value="0" onclick="addToDisplay('0')">
-            <input type="button" value="." onclick="addToDisplay('.')">
-            <input type="button" value="+" onclick="addToDisplay('+')">
-            <input type="button" value="=" onclick="calculate()">
-            <br><br>
-            <input type="button" value="c" onclick="cleardisplay()">
-        </form>
-        <script>
-           function addToDisplay(value) {
-            document.getElementById("display").value += value;
-           }
-           function cleardisplay() {
-            document.getElementById("display").value="";
-           }
-           function calculate () {
-            let expression = document.getElementById("display").value;
-            try{
-                let result = eval(expression);
-                document.getElementById("display").value = result;
-            }catch (error) {
-          document.getElementById("display").value = "Error";
-        } 
-           }
-        </script>
-    </body>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Modern Calculator</title>
+
+
+<style>
+
+    /* =========================
+       RESET
+    ========================== */
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+
+    /* =========================
+       BODY
+    ========================== */
+
+    body {
+
+        min-height: 100vh;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        font-family:
+            "Segoe UI",
+            Arial,
+            sans-serif;
+
+        background:
+            linear-gradient(
+                135deg,
+                #f8dce8,
+                #e6def8
+            );
+
+        padding: 20px;
+
+        transition: 0.4s;
+    }
+
+
+    /* =========================
+       CALCULATOR
+    ========================== */
+
+    .calculator {
+
+        width: 380px;
+
+        padding: 25px;
+
+        background: rgba(255, 255, 255, 0.82);
+
+        backdrop-filter: blur(15px);
+
+        -webkit-backdrop-filter: blur(15px);
+
+        border:
+            1px solid rgba(255, 255, 255, 0.9);
+
+        border-radius: 26px;
+
+        box-shadow:
+            0 20px 50px
+            rgba(120, 80, 110, 0.2);
+    }
+
+
+    /* =========================
+       HEADER
+    ========================== */
+
+    .top-bar {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        margin-bottom: 20px;
+    }
+
+
+    .top-bar h2 {
+
+        color: #68465c;
+
+        font-size: 21px;
+
+        font-weight: 600;
+
+        letter-spacing: 0.2px;
+    }
+
+
+    .theme-btn {
+
+        width: 40px;
+
+        height: 40px;
+
+        border: none;
+
+        border-radius: 50%;
+
+        background: #f5e5ee;
+
+        color: #79526a;
+
+        font-size: 17px;
+
+        cursor: pointer;
+
+        transition: 0.25s;
+    }
+
+
+    .theme-btn:hover {
+
+        transform: scale(1.08);
+
+        background: #ecd5e2;
+    }
+
+
+    /* =========================
+       DISPLAY
+    ========================== */
+
+    .display-container {
+
+        position: relative;
+
+        margin-bottom: 18px;
+    }
+
+
+    #display {
+
+        width: 100%;
+
+        height: 90px;
+
+        border: none;
+
+        outline: none;
+
+        border-radius: 18px;
+
+        background:
+            #faf6f9;
+
+        color: #4c3945;
+
+        text-align: right;
+
+        padding:
+            20px 55px 20px 20px;
+
+        font-size: 34px;
+
+        font-weight: 600;
+
+        box-shadow:
+            inset 0 2px 7px
+            rgba(100, 60, 90, 0.06);
+    }
+
+
+    #display::placeholder {
+
+        color: #c7afbD;
+    }
+
+
+    /* Copy button */
+
+    .copy-btn {
+
+        position: absolute;
+
+        left: 12px;
+
+        bottom: 12px;
+
+        width: 32px;
+
+        height: 32px;
+
+        border: none;
+
+        border-radius: 9px;
+
+        background: #f2dce8;
+
+        color: #85556f;
+
+        cursor: pointer;
+
+        font-size: 14px;
+
+        transition: 0.2s;
+    }
+
+
+    .copy-btn:hover {
+
+        background: #e9c9db;
+
+        transform: scale(1.05);
+    }
+
+
+    /* =========================
+       BUTTON GRID
+    ========================== */
+
+    .buttons {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(4, 1fr);
+
+        gap: 10px;
+    }
+
+
+    button {
+
+        height: 62px;
+
+        border: none;
+
+        border-radius: 16px;
+
+        font-size: 19px;
+
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition:
+            transform 0.15s,
+            box-shadow 0.15s,
+            background 0.15s;
+    }
+
+
+    button:active {
+
+        transform: scale(0.94);
+    }
+
+
+    /* =========================
+       NUMBER BUTTONS
+    ========================== */
+
+    .number {
+
+        background: #ffffff;
+
+        color: #5b4653;
+
+        box-shadow:
+            0 4px 10px
+            rgba(100, 70, 90, 0.08);
+    }
+
+
+    .number:hover {
+
+        background: #faf1f6;
+
+        transform: translateY(-2px);
+
+        box-shadow:
+            0 6px 14px
+            rgba(100, 70, 90, 0.12);
+    }
+
+
+    /* =========================
+       SPECIAL BUTTONS
+    ========================== */
+
+    .special {
+
+        background: #eee8f6;
+
+        color: #69577b;
+
+        box-shadow:
+            0 4px 10px
+            rgba(100, 80, 120, 0.08);
+    }
+
+
+    .special:hover {
+
+        background: #e5ddf0;
+
+        transform: translateY(-2px);
+    }
+
+
+    /* =========================
+       OPERATORS
+    ========================== */
+
+    .operator {
+
+        background:
+            linear-gradient(
+                135deg,
+                #c982a5,
+                #a984bd
+            );
+
+        color: white;
+
+        box-shadow:
+            0 5px 13px
+            rgba(160, 100, 140, 0.22);
+    }
+
+
+    .operator:hover {
+
+        background:
+            linear-gradient(
+                135deg,
+                #bb7297,
+                #9c78b3
+            );
+
+        transform: translateY(-2px);
+    }
+
+
+    /* =========================
+       EQUAL BUTTON
+    ========================== */
+
+    .equal {
+
+        background:
+            linear-gradient(
+                135deg,
+                #9a6bb1,
+                #7e6caf
+            );
+
+        color: white;
+
+        box-shadow:
+            0 6px 15px
+            rgba(120, 90, 160, 0.25);
+    }
+
+
+    .equal:hover {
+
+        background:
+            linear-gradient(
+                135deg,
+                #8d5fa5,
+                #7160a1
+            );
+
+        transform: translateY(-2px);
+    }
+
+
+    /* =========================
+       FOOTER
+    ========================== */
+
+    .keyboard-info {
+
+        text-align: center;
+
+        margin-top: 17px;
+
+        color: #9a7e8e;
+
+        font-size: 11px;
+
+        letter-spacing: 0.2px;
+    }
+
+
+    /* =========================
+       DARK MODE
+    ========================== */
+
+    body.dark {
+
+        background:
+            linear-gradient(
+                135deg,
+                #29202e,
+                #30273d
+            );
+    }
+
+
+    body.dark .calculator {
+
+        background:
+            rgba(39, 31, 45, 0.9);
+
+        border-color:
+            rgba(255,255,255,0.1);
+
+        box-shadow:
+            0 20px 50px
+            rgba(0,0,0,0.35);
+    }
+
+
+    body.dark .top-bar h2 {
+
+        color: #f0d6e3;
+    }
+
+
+    body.dark .theme-btn {
+
+        background: #473748;
+
+        color: #f4d7e5;
+    }
+
+
+    body.dark #display {
+
+        background: #241d29;
+
+        color: #f5dfe9;
+    }
+
+
+    body.dark #display::placeholder {
+
+        color: #75626f;
+    }
+
+
+    body.dark .number {
+
+        background: #3b303e;
+
+        color: #f0dce6;
+    }
+
+
+    body.dark .number:hover {
+
+        background: #463744;
+    }
+
+
+    body.dark .special {
+
+        background: #40364b;
+
+        color: #e2d8eb;
+    }
+
+
+    body.dark .keyboard-info {
+
+        color: #9c8795;
+    }
+
+
+    /* =========================
+       MOBILE
+    ========================== */
+
+    @media (max-width: 450px) {
+
+        body {
+
+            padding: 10px;
+        }
+
+        .calculator {
+
+            width: 100%;
+
+            max-width: 380px;
+
+            padding: 20px;
+
+            border-radius: 23px;
+        }
+
+        button {
+
+            height: 57px;
+
+            border-radius: 14px;
+        }
+
+        #display {
+
+            height: 82px;
+
+            font-size: 29px;
+        }
+
+        .top-bar h2 {
+
+            font-size: 19px;
+        }
+    }
+
+</style>
+</head>
+
+<body>
+<div class="calculator">
+
+
+    <!-- HEADER -->
+
+    <div class="top-bar">
+
+        <h2>Calculator</h2>
+
+        <button
+            class="theme-btn"
+            onclick="toggleTheme()"
+            title="Change Theme">
+
+            🌙
+
+        </button>
+
+    </div>
+
+
+    <!-- DISPLAY -->
+
+    <div class="display-container">
+
+        <input
+            type="text"
+            id="display"
+            placeholder="0"
+            readonly
+        >
+
+        <button
+            class="copy-btn"
+            onclick="copyResult()"
+            title="Copy Result">
+
+            📋
+
+        </button>
+
+    </div>
+
+
+    <!-- CALCULATOR BUTTONS -->
+
+    <div class="buttons">
+
+
+        <!-- ROW 1 -->
+
+        <button
+            class="special"
+            onclick="clearDisplay()">
+
+            AC
+
+        </button>
+
+
+        <button
+            class="special"
+            onclick="backspace()">
+
+            ⌫
+
+        </button>
+
+
+        <button
+            class="special"
+            onclick="percentage()">
+
+            %
+
+        </button>
+
+
+        <button
+            class="operator"
+            onclick="addToDisplay('/')">
+
+            ÷
+
+        </button>
+
+
+        <!-- ROW 2 -->
+
+        <button
+            class="number"
+            onclick="addToDisplay('7')">
+
+            7
+
+        </button>
+
+
+        <button
+            class="number"
+            onclick="addToDisplay('8')">
+
+            8
+
+        </button>
+
+
+        <button
+            class="number"
+            onclick="addToDisplay('9')">
+
+            9
+
+        </button>
+
+
+        <button
+            class="operator"
+            onclick="addToDisplay('*')">
+
+            ×
+
+        </button>
+
+
+        <!-- ROW 3 -->
+
+        <button
+            class="number"
+            onclick="addToDisplay('4')">
+
+            4
+
+        </button>
+
+
+        <button
+            class="number"
+            onclick="addToDisplay('5')">
+
+            5
+
+        </button>
+
+
+        <button
+            class="number"
+            onclick="addToDisplay('6')">
+
+            6
+
+        </button>
+
+
+        <button
+            class="operator"
+            onclick="addToDisplay('-')">
+
+            −
+
+        </button>
+
+
+        <!-- ROW 4 -->
+
+        <button
+            class="number"
+            onclick="addToDisplay('1')">
+
+            1
+
+        </button>
+
+
+        <button
+            class="number"
+            onclick="addToDisplay('2')">
+
+            2
+
+        </button>
+
+
+        <button
+            class="number"
+            onclick="addToDisplay('3')">
+
+            3
+
+        </button>
+
+
+        <button
+            class="operator"
+            onclick="addToDisplay('+')">
+
+            +
+
+        </button>
+
+
+        <!-- ROW 5 -->
+
+        <button
+            class="special"
+            onclick="toggleSign()">
+
+            +/−
+
+        </button>
+
+
+        <button
+            class="number"
+            onclick="addToDisplay('0')">
+
+            0
+
+        </button>
+
+
+        <button
+            class="number"
+            onclick="addToDisplay('.')">
+
+            .
+
+        </button>
+
+
+        <button
+            class="equal"
+            onclick="calculate()">
+
+            =
+
+        </button>
+
+    </div>
+
+
+    <!-- KEYBOARD INFO -->
+
+    <div class="keyboard-info">
+
+        Keyboard supported •
+        Enter = Calculate •
+        Esc = Clear
+
+    </div>
+
+</div>
+
+
+<script>
+
+
+    /* =========================
+       VARIABLES
+    ========================== */
+
+    const display =
+        document.getElementById("display");
+
+
+    /* =========================
+       ADD TO DISPLAY
+    ========================== */
+
+    function addToDisplay(value)
+    {
+
+        let current =
+            display.value;
+
+
+        /* Prevent multiple operators */
+
+        if (
+            ["+", "-", "*", "/"]
+            .includes(value)
+            &&
+            current.length > 0
+        )
+        {
+
+            const lastCharacter =
+                current[current.length - 1];
+
+
+            if (
+                ["+", "-", "*", "/"]
+                .includes(lastCharacter)
+            )
+            {
+                return;
+            }
+
+        }
+
+
+        /* Prevent multiple decimals */
+
+        if (value === ".")
+        {
+
+            const numbers =
+                current.split(/[+\-*/]/);
+
+            const lastNumber =
+                numbers[numbers.length - 1];
+
+
+            if (
+                lastNumber.includes(".")
+            )
+            {
+                return;
+            }
+
+        }
+
+
+        display.value += value;
+
+    }
+
+
+    /* =========================
+       CLEAR
+    ========================== */
+
+    function clearDisplay()
+    {
+
+        display.value = "";
+
+    }
+
+
+    /* =========================
+       BACKSPACE
+    ========================== */
+
+    function backspace()
+    {
+
+        display.value =
+            display.value.slice(0, -1);
+
+    }
+
+
+    /* =========================
+       CALCULATE
+    ========================== */
+
+    function calculate()
+    {
+
+        let expression =
+            display.value;
+
+
+        if (expression === "")
+        {
+            return;
+        }
+
+
+        /* Don't calculate incomplete expressions */
+
+        if (
+            ["+", "-", "*", "/"]
+            .includes(
+                expression[expression.length - 1]
+            )
+        )
+        {
+            return;
+        }
+
+
+        try
+        {
+
+            let result =
+                eval(expression);
+
+
+            if (
+                !Number.isFinite(result)
+            )
+            {
+                throw new Error();
+            }
+
+
+            display.value =
+                result;
+
+        }
+
+        catch(error)
+        {
+
+            display.value =
+                "Error";
+
+
+            setTimeout(function()
+            {
+
+                display.value = "";
+
+            }, 1000);
+
+        }
+
+    }
+
+
+    /* =========================
+       PERCENTAGE
+    ========================== */
+
+    function percentage()
+    {
+
+        if (
+            display.value === ""
+        )
+        {
+            return;
+        }
+
+
+        let value =
+            parseFloat(
+                display.value
+            );
+
+
+        display.value =
+            value / 100;
+
+    }
+
+
+    /* =========================
+       PLUS / MINUS
+    ========================== */
+
+    function toggleSign()
+    {
+
+        if (
+            display.value === ""
+        )
+        {
+            return;
+        }
+
+
+        let value =
+            parseFloat(
+                display.value
+            );
+
+
+        display.value =
+            value * -1;
+
+    }
+
+
+    /* =========================
+       COPY RESULT
+    ========================== */
+
+    function copyResult()
+    {
+
+        if (
+            display.value === ""
+        )
+        {
+            return;
+        }
+
+
+        navigator.clipboard.writeText(
+            display.value
+        );
+
+
+        const copyButton =
+            document.querySelector(
+                ".copy-btn"
+            );
+
+
+        copyButton.textContent =
+            "✓";
+
+
+        setTimeout(function()
+        {
+
+            copyButton.textContent =
+                "📋";
+
+        }, 1000);
+
+    }
+
+
+    /* =========================
+       THEME
+    ========================== */
+
+    function toggleTheme()
+    {
+
+        document.body.classList.toggle(
+            "dark"
+        );
+
+
+        const button =
+            document.querySelector(
+                ".theme-btn"
+            );
+
+
+        if (
+            document.body.classList
+                .contains("dark")
+        )
+        {
+
+            button.textContent =
+                "☀️";
+
+        }
+
+        else
+        {
+
+            button.textContent =
+                "🌙";
+
+        }
+
+    }
+
+
+    /* =========================
+       KEYBOARD SUPPORT
+    ========================== */
+
+    document.addEventListener(
+        "keydown",
+        function(event)
+        {
+
+            /* Numbers */
+
+            if (
+                event.key >= "0"
+                &&
+                event.key <= "9"
+            )
+            {
+
+                addToDisplay(
+                    event.key
+                );
+
+            }
+
+
+            /* Operators */
+
+            else if (
+                ["+", "-", "*", "/"]
+                .includes(event.key)
+            )
+            {
+
+                addToDisplay(
+                    event.key
+                );
+
+            }
+
+
+            /* Decimal */
+
+            else if (
+                event.key === "."
+            )
+            {
+
+                addToDisplay(".");
+
+            }
+
+
+            /* Calculate */
+
+            else if (
+                event.key === "Enter"
+                ||
+                event.key === "="
+            )
+            {
+
+                calculate();
+
+            }
+
+
+            /* Backspace */
+
+            else if (
+                event.key === "Backspace"
+            )
+            {
+
+                backspace();
+
+            }
+
+
+            /* Clear */
+
+            else if (
+                event.key === "Escape"
+            )
+            {
+
+                clearDisplay();
+
+            }
+
+
+            /* Percentage */
+
+            else if (
+                event.key === "%"
+            )
+            {
+
+                percentage();
+
+            }
+
+        }
+    );
+
+</script>
+
+</body>
+
 </html>
